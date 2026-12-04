@@ -2,24 +2,29 @@
 name: observability-platform-design
 description: >-
   Designs observability and alerting for a system or an entire platform:
-  telemetry pillars (metrics, logs, traces, plus profiles and events),
-  instrumentation with OpenTelemetry, collection pipelines, storage and
-  retention, cardinality and cost control, SLO-based alerting, dashboards,
-  and the design of a metrics/monitoring/alerting system itself. Compares
-  open-source and commercial products with pros and cons. Use when choosing
-  observability tools, designing monitoring or alerting, reducing telemetry
-  cost, or designing a metrics and alerting platform.
+  telemetry pillars (metrics, logs, traces, plus profiles and events), when
+  to use each signal and trade-offs, trace-then-log correlation, resource vs
+  service vs business metrics, ownership and paging, instrumentation with
+  OpenTelemetry, collection pipelines, storage and retention, cardinality and
+  cost control, SLO-based alerting, dashboards, and designing a metrics
+  platform itself. Compares open-source and commercial products with pros and
+  cons. Use when choosing observability tools, designing monitoring or
+  alerting, instrumenting software, reducing telemetry cost, or whenever a
+  system design needs supportability.
 ---
 
 # Observability Platform Design
 
 Observability exists to answer new questions about production quickly and to
 page humans only when users are hurting. Design from questions and SLOs, not
-from tools.
+from tools. **Every product design in this pack must include a telemetry and
+ownership plan** — see `../staff-design-partner/whole-design-checklist.md`.
 
 Contract: `../staff-design-partner/contract.md`.
+**When to use metrics vs logs vs traces (mandatory read for software designs):**
+[telemetry-signals.md](telemetry-signals.md).
 Product catalog: [tool-catalog.md](tool-catalog.md).
-Alerting design: [alerting.md](alerting.md).
+Alerting and ownership: [alerting.md](alerting.md).
 Building a metrics/alerting system itself: [metrics-system-internals.md](metrics-system-internals.md).
 
 ## Intake
@@ -30,35 +35,46 @@ Building a metrics/alerting system itself: [metrics-system-internals.md](metrics
   series, span volume
 - Critical user journeys and existing SLOs
 - Retention and compliance (audit logs, PII in logs, residency)
-- Team: who operates the platform, who consumes it, on-call model
+- **Ownership:** who owns each service? On-call rotation? Escalation?
 - Budget and buy vs build preference; cloud/vendor constraints
 
 ## Pillars and when each wins
 
+Full trade-offs and the **trace-then-log** rule: [telemetry-signals.md](telemetry-signals.md).
+
 | Signal | Best for | Cost driver | Pitfalls |
 |--------|----------|-------------|----------|
-| Metrics | Alerting, SLOs, trends, capacity, dashboards | Active series (cardinality) x resolution x retention | High-cardinality labels (user ID, request ID) explode cost |
-| Logs | Detailed event context, audit, debugging rare paths | GB ingested and indexed x retention | Unstructured logs, PII, debug logs in prod, indexing everything |
+| Metrics | Alerting, SLOs, trends, capacity, dashboards | Active series (cardinality) x resolution x retention | High-cardinality labels (user ID, request ID) explode cost; infra-only metrics miss product failure |
+| Logs | Detailed event context, audit, debugging rare paths | GB ingested and indexed x retention | Unstructured logs, PII, debug logs in prod, indexing everything; alerting from logs alone |
 | Traces | Latency breakdown across services, dependency mapping, root-causing tail latency | Spans ingested x retention | Missing context propagation, sampling that drops the interesting traces |
 | Profiles (continuous profiling) | CPU/memory hotspots in code | Profile volume | Overhead tuning |
 | Wide events / structured events | High-cardinality exploration ("what is different about slow requests?") | Event volume | Requires columnar backend and discipline in attributes |
 | Real user monitoring / synthetics | User-perceived latency and availability, outside-in checks | Sessions, check frequency | Privacy, noisy synthetic alerts |
 
-Correlate signals with shared identifiers: trace ID in logs, exemplars on
-metrics, consistent resource attributes (service, version, region, cluster)
-following OpenTelemetry semantic conventions.
+**Default for software:** traces on the critical path → structured logs that
+include `trace_id` / `span_id` → metrics at three layers (resource, service
+RED/saturation, business/journey). Correlate with shared resource attributes
+(service, version, region, cluster) per OpenTelemetry semantic conventions.
+
+## Metrics layers (do not stop at CPU)
+
+1. **Resource / underlay:** CPU, memory, disk, network, node/pod pressure (USE).
+2. **Service:** RED + saturation per critical route/job; client-side dependency
+   latency/errors; queue lag; cache hit ratio; DB pool and replica lag.
+3. **Business / journey:** outcomes users feel (orders completed, messages
+   delivered, signups). Infra green with broken checkout is still an outage.
 
 ## Instrumentation
 
 - OpenTelemetry SDKs and auto-instrumentation as the vendor-neutral default;
   OTLP as the wire protocol.
+- Propagate context across HTTP/gRPC **and** async boundaries (queue metadata).
 - Golden signals per service: latency (distribution, not average), traffic,
   errors, saturation. RED for request-driven services, USE for resources.
-- Business-level SLIs from critical user journeys (checkout success, message
-  delivered).
-- Span attributes for the dimensions you will slice by (tenant tier, endpoint,
-  region, version); keep unbounded IDs out of metric labels.
-- Structured JSON logs with severity, trace/span IDs, and stable keys.
+- Business-level SLIs from critical user journeys.
+- Span attributes for dimensions you will slice by (tenant tier, endpoint,
+  region, version); keep unbounded IDs out of metric labels (put them on spans/logs).
+- Structured JSON logs with severity, **trace/span IDs**, and stable keys.
 
 ## Pipeline architecture
 
@@ -87,19 +103,21 @@ Design points:
 - Convert high-volume logs to metrics where only counts are used.
 - Enforce label allow-lists at the collector.
 
-## Alerting (summary)
+## Alerting and ownership (summary)
 
 Page on symptoms users feel, tied to SLOs, using multi-window multi-burn-rate
 alerts. Ticket on causes and slow burns. Every page must be actionable with a
-runbook. Full method: [alerting.md](alerting.md).
+runbook **and a named owning team / on-call**. Observability without ownership
+is noise. Full method: [alerting.md](alerting.md).
 
 ## Output must include
 
-Signal strategy per pillar, instrumentation standard (conventions, required
-attributes), pipeline diagram with buffering and sampling, backend choices
-with alternatives and cost estimate (series, GB/day, spans/s), retention
-tiers, SLOs and alert policy, dashboards per audience, ownership and
-meta-monitoring, migration plan if replacing tools.
+Signal strategy per pillar (and when each is used), metrics at resource +
+service + business layers, instrumentation standard (conventions, required
+attributes, trace-then-log), pipeline diagram with buffering and sampling,
+backend choices with alternatives and cost estimate (series, GB/day, spans/s),
+retention tiers, SLOs and alert policy, dashboards per audience, **ownership
+and on-call map**, meta-monitoring, migration plan if replacing tools.
 
 ## Red flags
 
@@ -107,9 +125,12 @@ meta-monitoring, migration plan if replacing tools.
 - No SLOs, so every alert is a guess.
 - Unlimited cardinality from user IDs or URLs with IDs in metric labels.
 - Logs as the only signal; grepping in incidents.
+- Traces without log correlation (or logs without `trace_id`).
+- Only resource metrics; no service or business/journey metrics.
 - Telemetry pipeline that can block or crash the application.
 - Monitoring stack hosted in the same failure domain it monitors, with no
   external check.
+- Alerts that page nobody in particular / no runbook / no escalation.
 
 ## Related skills
 

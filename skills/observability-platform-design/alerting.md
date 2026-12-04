@@ -6,8 +6,26 @@
 2. Alert on symptoms (SLO burn, user-facing errors and latency); investigate
    causes with dashboards and traces.
 3. Every page links to a runbook and a dashboard.
-4. Track alert quality: pages per shift, percentage actionable, time to
+4. **Every page has a named owner:** team, on-call schedule or escalation
+   target, and a timebound escalate-if-no-ack policy. Telemetry without
+   ownership does not support the product.
+5. Track alert quality: pages per shift, percentage actionable, time to
    acknowledge, false-positive rate. Delete or fix noisy alerts.
+
+## Ownership contract (required in designs)
+
+| Field | Example |
+|-------|---------|
+| Service / component | `checkout-api` |
+| Owning team | Payments Platform |
+| Primary page target | team on-call schedule |
+| Escalate after | 15 minutes no ack → secondary / manager |
+| SLOs that page | availability 99.9% / 30d; latency p99 < 300 ms |
+| Runbook | link |
+| Dashboard | link (golden signals + journey) |
+
+If ownership is unknown at design time, mark `MISSING: on-call owner` with
+who must resolve it before launch — do not ship "alerts TBD".
 
 ## SLO-based burn-rate alerting
 

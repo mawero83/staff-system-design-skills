@@ -49,7 +49,7 @@ Contract: `../staff-design-partner/contract.md`. Layer-by-layer detail:
 | 9 | Database reads | Indexes, connection pooling, read replicas, replica lag handling, CQRS read models | Connection exhaustion, slow queries, replica lag |
 | 10 | Database writes | Batching, queues to smooth bursts, partitioning/sharding, write-optimized stores | Single primary write ceiling, lock contention, hot partitions |
 | 11 | Async and data pipeline | Queues for non-critical work, outbox, stream processing | Backlogs, poison messages, consumer lag |
-| 12 | Observability and ops | Golden signals per layer, SLOs, autoscaling metrics, capacity reviews | Blind spots at the layer that fails first |
+| 12 | Observability, ownership, ops (mandatory) | Resource + service + business metrics; traces; logs with trace_id; SLOs; named owner/on-call; paging; autoscaling signals; capacity reviews | Blind spots at the layer that fails first; alerts with no owner |
 
 Detail, options, and numbers for each: [layers.md](layers.md).
 

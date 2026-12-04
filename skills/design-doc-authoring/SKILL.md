@@ -74,8 +74,10 @@ alternatives. ADRs are append-only; supersede rather than edit.
 - [ ] Security, privacy, and compliance covered.
 - [ ] Cost ranges and drivers stated.
 - [ ] Rollout and rollback plan; migration reversible or flagged.
-- [ ] SLOs, alerts, dashboards, runbooks listed.
-- [ ] Open questions have owners.
+- [ ] Supportability: resource + service + business metrics; traces; logs with
+      `trace_id`; dashboards; SLOs; alerts.
+- [ ] Ownership: team, on-call/escalation, runbooks for pages.
+- [ ] Whole-design checklist run; open questions have owners.
 
 ## Red flags in a draft
 

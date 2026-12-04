@@ -76,8 +76,10 @@ observe it.
 
 - Bottleneck at 10x and 100x and the mitigation.
 - Single points of failure and how they are removed or accepted.
-- Operability: SLOs, key alerts, rollout plan.
-- Next iteration and long-range evolution.
+- **Supportability (mandatory):** metrics (resource + service + business),
+  traces, structured logs with `trace_id`, SLOs, who is paged, runbooks,
+  owning team. Run `../staff-design-partner/whole-design-checklist.md`.
+- Rollout plan; next iteration and long-range evolution.
 
 ## Signals of Staff-level execution
 

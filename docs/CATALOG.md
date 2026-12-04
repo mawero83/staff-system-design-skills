@@ -2,7 +2,7 @@
 
 | Skill | Category | Supporting files |
 |-------|----------|------------------|
-| `staff-design-partner` | Method | `contract.md` (shared contract), `references.md` (curated public references) |
+| `staff-design-partner` | Method | `contract.md` (shared contract), `whole-design-checklist.md` (mandatory completeness gate), `references.md` (curated public references) |
 | `system-design-framework` | Method | |
 | `capacity-estimation` | Method | `worksheet.md` |
 | `design-doc-authoring` | Method | `design-doc-template.md`, `adr-template.md` |
@@ -16,7 +16,7 @@
 | `data-consistency-transactions` | Architecture | |
 | `dependency-integration` | Architecture | |
 | `distributed-message-queue` | Architecture | `broker-catalog.md`, `internals.md` |
-| `observability-platform-design` | Architecture | `tool-catalog.md`, `alerting.md`, `metrics-system-internals.md` |
+| `observability-platform-design` | Architecture | `telemetry-signals.md` (metrics vs logs vs traces, trace-then-log, business metrics), `tool-catalog.md`, `alerting.md` (incl. ownership), `metrics-system-internals.md` |
 | `reliability-failure-design` | Architecture | |
 | `security-privacy-design` | Architecture | |
 | `cost-architecture` | Architecture | |

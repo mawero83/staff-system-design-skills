@@ -15,12 +15,19 @@ Score each dimension 1-4. Anything at 1 is a likely BLOCKER; 2 is MAJOR.
 | Security/privacy | Unstated | Encryption mentioned | Authn/z, data classification | Threat model, tenancy isolation, audit |
 | Cost | Unstated | Total only | Drivers and unit cost | Guardrails, cost-aware alternatives |
 | Operability | Unstated | Logs mentioned | SLOs, alerts, dashboards | Runbooks, game days, ownership model |
+| Observability | Missing | CPU-only or logs-only | Metrics + traces + correlated logs | Resource + service + business metrics; trace-then-log; sampling/cost plan |
+| Ownership / paging | Nobody named | "Platform owns it" vaguely | Named team + on-call + runbooks | Escalation, alert quality, meta-monitoring |
 | Rollout | Big bang | Phases without rollback | Phased, flagged, rollback | Shadow traffic, verification, decommission plan |
 | Evolution | Unstated | Future work list | Extension points named | Exit strategy, 2-3 year roadmap fit |
+
+**BLOCKER defaults:** no telemetry plan; no owner/on-call for a production
+service; only host metrics with no journey/business SLI for user-facing paths.
 
 ## Fast heuristics
 
 - Can I explain the write path and its failure handling in 60 seconds?
 - What is the first thing to page someone, and is it a symptom users feel?
+- Who gets that page, and is there a runbook?
+- Can on-call go alert → dashboard → trace → logs for one bad request?
 - Which decision here is hardest to reverse, and was it justified the most?
 - What would a new engineer get wrong in six months?

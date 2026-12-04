@@ -181,9 +181,22 @@ Queues absorb bursts and decouple failure domains. Design for at-least-once
 delivery with idempotent consumers, dead-letter queues, backpressure, and lag
 SLOs. See `distributed-message-queue`.
 
-## 12. Observability
+## 12. Observability, ownership, and ops (mandatory)
+
+A scaled system without supportability is an outage waiting for a silent
+failure. This layer is never optional.
 
 Per layer: traffic, errors, latency, saturation. CDN hit ratio; LB 5xx and
 target health; pool utilization; replica lag; queue lag; cache hit ratio and
 evictions. Autoscaling signals must be the same metrics you trust for capacity.
-See `observability-platform-design`.
+
+Also required:
+
+- **Three metric layers:** resource (USE), service (RED + saturation +
+  dependency clients), business/journey SLIs.
+- **Traces** on the request path; **structured logs** with `trace_id`
+  (trace then log).
+- **Named owner and on-call** for each service; SLO-based pages with runbooks.
+
+See `observability-platform-design`, especially `telemetry-signals.md` and
+`../staff-design-partner/whole-design-checklist.md`.

@@ -27,6 +27,8 @@ AGENTS.md, CONTRIBUTING.md, LICENSE
 ## behavioral_invariants
 - ask_before_design: skills instruct the agent to elicit current state, desired state, scale, constraints, non-goals; never invent; label ASSUMED/MISSING/UNKNOWN.
 - every design output: alternatives + comparison, cost, scalability (10x/100x), reliability, security, rollout, long-range evolution, decision + confidence.
+- supportability_mandatory: every design includes observability (resource + service + business metrics; traces; structured logs with trace_id), ownership, paging/runbooks. Run skills/staff-design-partner/whole-design-checklist.md before finishing. Fail closed — mark MISSING with owner, never silently omit.
+- telemetry_default: prefer trace-then-log; metrics at three layers; see skills/observability-platform-design/telemetry-signals.md.
 - vendor neutrality: name products with pros AND cons; verify-in-docs caveat on limits and pricing.
 
 ## validation_checklist (run locally, do not commit tooling)

@@ -128,6 +128,12 @@ Per-tool details and project-level installs: [docs/install.md](docs/install.md).
 - **Numbers first.** Peaks, not averages; math shown.
 - **Alternatives always.** Including minimal change.
 - **Failure is a design input.** Timeouts, overload, degradation, DR.
+- **Supportability is mandatory.** A product cannot live in a vacuum.
+  Every design includes observability (resource + service + business metrics,
+  traces, structured logs with `trace_id`), **ownership**, and **paging** with
+  runbooks. See the [whole-design checklist](skills/staff-design-partner/whole-design-checklist.md)
+  and [telemetry signals](skills/observability-platform-design/telemetry-signals.md)
+  (trace then log; when to use metrics vs logs vs traces).
 - **Cost is a requirement.** Drivers and unit cost stated.
 - **Reversibility matters.** Rollout and rollback planned; one-way doors flagged.
 

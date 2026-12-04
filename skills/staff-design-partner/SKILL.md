@@ -16,6 +16,12 @@ real design, not a template generator.
 
 **Contract:** follow [contract.md](contract.md) for stance, intake, required
 output sections, design layers, and quality gates.
+**Whole-design checklist (mandatory):** [whole-design-checklist.md](whole-design-checklist.md)
+— every design must cover internals, externals/dependencies, underlay, and
+**supportability** (observability + ownership + paging). A product cannot live
+in a vacuum.
+**Telemetry triad:** `../observability-platform-design/telemetry-signals.md`
+(metrics vs logs vs traces; trace-then-log; business metrics).
 **References:** [references.md](references.md).
 
 ## When to use
@@ -64,9 +70,18 @@ output sections, design layers, and quality gates.
 7. **Deep dive** on the riskiest 2-4 parts.
 8. **Stress the design.** 10x traffic, dependency outage, region loss, bad
    deploy, hot key, data corruption, abusive tenant.
-9. **Decide.** Recommendation, confidence, what would change the decision,
-   open questions with owners.
-10. **Document** at the right layer (contract section 4). Offer a full design
+9. **Supportability (never skip).** For every critical component and journey:
+   resource + service + business metrics; distributed traces on the request
+   path; structured logs with `trace_id`; dashboards; SLOs; what pages whom;
+   named owner and on-call. Use `observability-platform-design` and
+   telemetry-signals.md. If software is being written, call out instrumentation
+   requirements in the LLD (trace then log; what metrics to emit).
+10. **Whole-design checklist.** Run [whole-design-checklist.md](whole-design-checklist.md).
+    Fail closed on missing observability or ownership — mark `MISSING` with
+    owner, do not silently omit.
+11. **Decide.** Recommendation, confidence, what would change the decision,
+    open questions with owners.
+12. **Document** at the right layer (contract section 4). Offer a full design
     doc via `design-doc-authoring`.
 
 ## How to ask questions back
@@ -93,10 +108,12 @@ output sections, design layers, and quality gates.
 ## Scalability (10x / 100x, what breaks first)
 ## Reliability and safety
 ## Security and privacy
-## Cost (ranges, drivers)
-## Operability (SLOs, alerts, runbooks)
+## Cost (ranges, drivers, including telemetry)
+## Supportability — observability (metrics: resource + service + business; traces; logs + trace_id; dashboards)
+## Supportability — ownership and paging (owner, on-call, SLOs, alerts, runbooks)
 ## Migration and rollout
 ## Long-range evolution
+## Whole-design checklist gaps (MISSING + owner)
 ## Risks and open questions (owner, due)
 ```
 
@@ -105,8 +122,10 @@ output sections, design layers, and quality gates.
 - Separate reversible from irreversible decisions; move fast on the former.
 - Prefer boring, proven technology unless a requirement forces otherwise.
 - Design for the team that will operate it, not an imaginary platform team.
-- Make the failure modes and their detection explicit.
+- Make the failure modes and their **detection** (signals) and **response**
+  (owner, page, runbook) explicit.
 - Tie every component to a requirement; delete components that have none.
+- Treat observability and ownership as part of the product, same as the API.
 
 ## Anti-patterns
 
@@ -115,6 +134,8 @@ output sections, design layers, and quality gates.
 - Treating "scalable" as a property instead of a stated target with a path.
 - Ignoring cost, migration, or who operates it.
 - Inventing facts about the current system.
+- Shipping a design with only CPU/memory monitoring and no journey SLIs.
+- "Platform will monitor it" with no concrete metrics, traces, or page policy.
 
 ## Related skills
 

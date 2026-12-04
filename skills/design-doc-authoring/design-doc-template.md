@@ -111,10 +111,32 @@ model summary (STRIDE), audit, residency.
 Infra cost ranges by component, top cost drivers, unit cost (per request /
 user / GB), engineering and operational cost, cost guardrails.
 
-## 15. Operability
+## 15. Supportability (mandatory — product cannot live in a vacuum)
 
-SLIs/SLOs, alerts (symptom-based), dashboards, runbooks, on-call ownership,
-capacity review cadence.
+### 15.1 Ownership and paging
+
+| Service / component | Owning team | On-call / escalation | Escalate-if-no-ack | Runbook |
+|---------------------|-------------|----------------------|--------------------|---------|
+
+### 15.2 Observability
+
+| Layer | What we emit | Backend | Retention | Notes |
+|-------|--------------|---------|-----------|-------|
+| Resource metrics (CPU/mem/disk/net, saturation) | | | | |
+| Service metrics (RED + saturation, dependency clients) | | | | |
+| Business / journey metrics | | | | one per critical journey |
+| Traces | critical path + async propagation | | sampling policy | |
+| Logs | structured JSON + `trace_id` | | | PII policy |
+
+Dashboards: golden signals, journey/business, dependencies.
+SLIs/SLOs and alert policy (what pages vs tickets). Capacity review cadence.
+Instrumentation requirements for implementers (OpenTelemetry, trace-then-log).
+See `observability-platform-design` / telemetry-signals.md.
+
+### 15.3 Whole-design checklist
+
+Confirm [whole-design-checklist.md](../../staff-design-partner/whole-design-checklist.md);
+list `MISSING` items with owners.
 
 ## 16. Rollout and migration
 
